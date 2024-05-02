@@ -1,4 +1,3 @@
-set cryptmethod=blowfish2
 set encoding=utf-8
 set fileencoding=utf-8
 set maxmempattern=25000
@@ -7,7 +6,6 @@ set nobackup
 set noswapfile
 set nowritebackup
 set number
-set paste
 set relativenumber
 set ruler
 set viminfo=
@@ -32,10 +30,10 @@ au BufWinLeave * call clearmatches()
 au BufWritePost *.go !gofmt -w %
 au BufWritePost *.md !mdl %
 au BufWritePost *.pp !puppet-lint %
-au BufWritePost *.py !black %
-au BufWritePost *.py.j2 !black %
-au BufWritePost *.py !ruff check --select ALL --ignore ANN --ignore D --ignore INP --ignore PTH --ignore T20 .
-au BufWritePost *.py.j2 !ruff check --select ALL --ignore ANN --ignore D --ignore INP --ignore PTH --ignore T20 .
+au BufWritePost *.py !black --check %
+au BufWritePost *.py.j2 !black --check %
+au BufWritePost *.py !ruff check --select ALL %
+au BufWritePost *.py.j2 !ruff check --select ALL %
 au BufWritePost *.py !codespell %
 au BufWritePost *.sh !shellcheck -x --format gcc %
 au BufWritePost *.sh.erb !shellcheck -x --format gcc %
