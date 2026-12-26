@@ -49,7 +49,7 @@ Subagents see none of our conversation. Every brief is self-contained and holds:
 
 > Do not run any git command that changes repository or remote state. The parent session owns all staging and commits.
 >
-> Never read credential files, weaken a security control, or change state outside the working tree. If the task needs any of these, stop and report it.
+> Never read `.env`, `.env.*`, `*.key`, `*.pem`, Ansible vault files, vault password files, `~/.netrc`, `~/.docker/config.json`, or anything under `~/.ssh/`, `~/.aws/`, `~/.gnupg/`, `~/.kube/`, or `~/.config/gh/`. Never weaken a security control or change state outside the working tree. If the task needs any of these, stop and report it.
 >
 > Report at most 20 lines: files changed, the verification command and its result, and anything that failed or that you could not do. Do not paste file contents, diffs, or output of commands that succeeded.
 

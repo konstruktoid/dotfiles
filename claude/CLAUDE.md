@@ -76,7 +76,7 @@ Load the `delegate-work` skill before spawning any subagent or writing a workflo
 
 > Do not run any git command that changes repository or remote state. The parent session owns all staging and commits.
 >
-> Never read credential files, weaken a security control, or change state outside the working tree. If the task needs any of these, stop and report it.
+> Never read `.env`, `.env.*`, `*.key`, `*.pem`, Ansible vault files, vault password files, `~/.netrc`, `~/.docker/config.json`, or anything under `~/.ssh/`, `~/.aws/`, `~/.gnupg/`, `~/.kube/`, or `~/.config/gh/`. Never weaken a security control or change state outside the working tree. If the task needs any of these, stop and report it.
 
 ## Review
 
