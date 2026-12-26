@@ -1,1 +1,20 @@
 = Dotfiles
+
+== Claude Code
+
+`claude/` is the only source for my global Claude Code instructions, skills, and permission rules.
+Change it here, never in `~/.claude`.
+
+[source,sh]
+----
+ansible-playbook claude.yml --check --diff
+ansible-playbook claude.yml
+----
+
+The first command shows drift on this computer and changes nothing.
+The second installs the files and merges `claude/settings.json` into the existing
+`~/.claude/settings.json`, keeping every other key.
+A rule removed from `claude/settings.json` has to be removed by hand on each computer.
+
+`claude/INSTRUCTIONS.md` is also the text for the saved instructions in the Claude app.
+Paste it there again when it changes.
