@@ -35,7 +35,9 @@ ansible-playbook nvim.yml
 ----
 
 An `init.vim` it replaces is backed up beside the original.
+The playbook stops without changes if there is an `init.lua`, as Neovim would not load `init.vim` beside it.
 The plugin is updated by changing `nvim_claudecode_version`.
 
 The leader key is `\`: `\ac` toggles Claude, `\ab` adds the current file, `\as` sends the selection,
 `\aa` accepts a proposed change and `\ad` rejects it.
+`\ac` also works while typing in a terminal window, so a typed `\` appears there after a short delay.
