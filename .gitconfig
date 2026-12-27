@@ -26,7 +26,6 @@
 
 [core]
   editor = vim
-  excludesfile = ~/.gitignore_global
 
 [merge]
   summary = true

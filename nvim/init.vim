@@ -11,27 +11,32 @@ set ruler
 set viminfo=
 syntax on
 
+highlight ExtraWhitespace ctermbg=darkgreen guibg=lightgreen
+
 match ExtraWhitespace /\s\+$/
 
-au BufEnter * set ai sw=2 ts=2 sta et fo=croql
-au BufEnter *.go set ai sw=8 ts=8 sta et fo=croql
-au BufEnter *.py set ai sw=4 ts=4 sta et fo=croql
-au BufEnter *.rs set ai sw=4 ts=4 sta et fo=croql
+set ai sw=2 ts=2 sta et fo=croql
 
-au BufWinEnter * let w:m1=matchadd('Search', '\%<81v.\%>77v', -1)
-au BufWinEnter * let w:m2=matchadd('ErrorMsg', '\%>80v.\+', -1)
-au BufWinEnter * match ExtraWhitespace /\s\+$/
-au BufWinEnter * match ExtraWhitespace /^\t*\zs \+/
+function! s:SetMatches() abort
+  call clearmatches()
+  if &buftype !=# ''
+    return
+  endif
+  call matchadd('Search', '\%<81v.\%>77v', -1)
+  call matchadd('ErrorMsg', '\%>80v.\+', -1)
+  match ExtraWhitespace /^\t*\zs \+/
+endfunction
 
-au BufWinLeave * call clearmatches()
+" A new terminal has no buftype until TermOpen.
+au BufWinEnter,TermOpen * call s:SetMatches()
 
 au BufWritePre * :%s/\s\+$//e
 
-au FileType * set tabstop=2|set shiftwidth=2|set noexpandtab
-au FileType go setlocal noexpandtab shiftwidth=4 tabstop=4 softtabstop=4 nolist
-au FileType python set tabstop=4|set shiftwidth=4|set expandtab
-au FileType make setlocal noexpandtab
-au FileType rust setlocal noexpandtab shiftwidth=4 tabstop=4 softtabstop=4 nolist
+au FileType * setlocal ai sw=2 ts=2 sts=0 et fo=croql
+au FileType go setlocal sw=8 ts=8 noet nolist
+au FileType make setlocal noet
+au FileType python setlocal sw=4 ts=4
+au FileType rust setlocal sw=4 ts=4 nolist
 
 au InsertEnter * match ExtraWhitespace /\s\+\%#\@<!$/
 au InsertLeave * match ExtraWhitespace /\s\+$/
@@ -39,8 +44,19 @@ au InsertLeave * match ExtraWhitespace /^\t*\zs \+/
 
 lua require('claudecode').setup({ terminal = { provider = 'native' } })
 
+" ClaudeCodeAdd splits its argument on spaces, so call the plugin directly.
+function! s:AddCurrentFile() abort
+  let l:path = expand('%:p')
+  if getftype(l:path) ==# ''
+    echohl ErrorMsg | echomsg 'The current buffer is not a file on disk' | echohl None
+    return
+  endif
+  call luaeval("require('claudecode').send_at_mention(_A)", l:path)
+endfunction
+
 nnoremap <leader>ac <cmd>ClaudeCode<cr>
-nnoremap <leader>ab <cmd>ClaudeCodeAdd %<cr>
-xnoremap <leader>as :ClaudeCodeSend<cr>
+tnoremap <leader>ac <cmd>ClaudeCode<cr>
+nnoremap <leader>ab <cmd>call <SID>AddCurrentFile()<cr>
+xnoremap <leader>as <cmd>ClaudeCodeSend<cr>
 nnoremap <leader>aa <cmd>ClaudeCodeDiffAccept<cr>
 nnoremap <leader>ad <cmd>ClaudeCodeDiffDeny<cr>

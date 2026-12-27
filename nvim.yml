@@ -10,6 +10,16 @@
     # This commit is the v0.4.0 release.
     nvim_claudecode_version: 112c0c6046d20e2a76fae2f77ef059530fa19c86
   tasks:
+    - name: Look for an init.lua
+      ansible.builtin.stat:
+        path: "{{ nvim_config_dir }}/init.lua"
+      register: nvim_init_lua
+
+    - name: Stop if an init.lua would conflict with init.vim
+      ansible.builtin.assert:
+        that: not nvim_init_lua.stat.exists
+        fail_msg: "Move {{ nvim_config_dir }}/init.lua away first: Neovim does not load init.vim beside it."
+
     - name: Install the Claude Code plugin
       ansible.builtin.git:
         repo: https://github.com/coder/claudecode.nvim.git

@@ -15,10 +15,7 @@ highlight ExtraWhitespace ctermbg=darkgreen guibg=lightgreen
 
 match ExtraWhitespace /\s\+$/
 
-au BufEnter * set ai sw=2 ts=2 sta et fo=croql
-au BufEnter *.go set ai sw=8 ts=8 sta et fo=croql
-au BufEnter *.py set ai sw=4 ts=4 sta et fo=croql
-au BufEnter *.rs set ai sw=4 ts=4 sta et fo=croql
+set ai sw=2 ts=2 sta et fo=croql
 
 au BufWinEnter * let w:m1=matchadd('Search', '\%<81v.\%>77v', -1)
 au BufWinEnter * let w:m2=matchadd('ErrorMsg', '\%>80v.\+', -1)
@@ -45,11 +42,11 @@ au BufWritePost *.ts !deno fmt --check %
 
 au BufWritePre * :%s/\s\+$//e
 
-au FileType * set tabstop=2|set shiftwidth=2|set noexpandtab
-au FileType go setlocal noexpandtab shiftwidth=4 tabstop=4 softtabstop=4 nolist
-au FileType python set tabstop=4|set shiftwidth=4|set expandtab
-au FileType make setlocal noexpandtab
-au FileType rust setlocal noexpandtab shiftwidth=4 tabstop=4 softtabstop=4 nolist
+au FileType * setlocal ai sw=2 ts=2 sts=0 et fo=croql
+au FileType go setlocal sw=8 ts=8 noet nolist
+au FileType make setlocal noet
+au FileType python setlocal sw=4 ts=4
+au FileType rust setlocal sw=4 ts=4 nolist
 
 au InsertEnter * match ExtraWhitespace /\s\+\%#\@<!$/
 au InsertLeave * match ExtraWhitespace /\s\+$/
