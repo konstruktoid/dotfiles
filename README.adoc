@@ -19,6 +19,13 @@ Files it replaces are backed up beside the originals, except skills.
 A rule or skill removed from `claude/` has to be removed by hand on each computer.
 Set `CLAUDE_CONFIG_DIR` to install somewhere other than `~/.claude`.
 
+The tags `instructions`, `skills` and `settings` each install one part:
+
+[source,sh]
+----
+ansible-playbook claude.yml --tags settings
+----
+
 `claude/INSTRUCTIONS.md` is also the text for the saved instructions in the Claude app.
 Paste it there again when it changes.
 
@@ -36,6 +43,8 @@ ansible-playbook nvim.yml
 
 An `init.vim` it replaces is backed up beside the original.
 The playbook stops without changes if there is an `init.lua`, as Neovim would not load `init.vim` beside it.
+The tag `config` installs only `init.vim`, and `plugins` changes only the plugins, without the `init.lua` check.
+`init.vim` loads claudecode.nvim, so Neovim reports an error at startup if only `config` has been installed.
 The plugin is updated by changing `nvim_claudecode_version`.
 
 The leader key is `\`: `\ac` toggles Claude, `\ab` adds the current file, `\as` sends the selection,
