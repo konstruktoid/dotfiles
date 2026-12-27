@@ -1,0 +1,85 @@
+---
+- name: Install the Claude Code configuration
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  vars:
+    claude_config_dir: >-
+      {{ lookup('ansible.builtin.env', 'CLAUDE_CONFIG_DIR')
+      | default(lookup('ansible.builtin.env', 'HOME') ~ '/.claude', true) }}
+    claude_settings_managed: "{{ lookup('ansible.builtin.file', 'claude/settings.json') | from_json }}"
+  tasks:
+    - name: Ensure the configuration directory exists
+      ansible.builtin.file:
+        path: "{{ claude_config_dir }}"
+        state: directory
+        mode: "0700"
+
+    - name: Install the instruction files
+      ansible.builtin.copy:
+        src: "claude/{{ item }}"
+        dest: "{{ claude_config_dir }}/{{ item }}"
+        mode: "0600"
+        backup: true
+      loop:
+        - INSTRUCTIONS.md
+        - CLAUDE.md
+
+    - name: Install the skills
+      ansible.builtin.copy:
+        src: claude/skills/
+        dest: "{{ claude_config_dir }}/skills/"
+        mode: "0600"
+        directory_mode: "0700"
+
+    - name: Check for an existing settings file
+      ansible.builtin.stat:
+        path: "{{ claude_config_dir }}/settings.json"
+      register: claude_settings_stat
+
+    # A backup keeps the mode of the original, and the file can hold tokens.
+    - name: Restrict the existing settings file
+      ansible.builtin.file:
+        path: "{{ claude_config_dir }}/settings.json"
+        mode: "0600"
+      when: claude_settings_stat.stat.exists
+
+    - name: Read the existing settings file
+      ansible.builtin.slurp:
+        src: "{{ claude_config_dir }}/settings.json"
+      register: claude_settings_raw
+      no_log: true
+      when: claude_settings_stat.stat.exists
+
+    - name: Merge the managed settings into the existing ones
+      ansible.builtin.set_fact:
+        claude_settings_current: "{{ claude_settings_existing }}"
+        claude_settings_merged: >-
+          {{ claude_settings_existing
+          | combine(claude_settings_managed, recursive=true, list_merge='append_rp') }}
+      vars:
+        claude_settings_existing: "{{ (claude_settings_raw.content | default('e30=') | b64decode) | from_json }}"
+      no_log: true
+
+    - name: Show the managed settings that differ
+      ansible.builtin.debug:
+        msg:
+          ask: >-
+            {{ claude_settings_managed.permissions.ask
+            | difference((claude_settings_current.permissions | default({})).ask | default([])) }}
+          deny: >-
+            {{ claude_settings_managed.permissions.deny
+            | difference((claude_settings_current.permissions | default({})).deny | default([])) }}
+          attribution: "{{ claude_settings_managed.attribution }}"
+      when: claude_settings_merged != claude_settings_current
+
+    # The diff is off because it would print any token in the file.
+    - name: Write the merged settings file
+      ansible.builtin.copy:
+        content: "{{ claude_settings_merged | to_nice_json(indent=2, sort_keys=false, ensure_ascii=false) }}\n"
+        dest: "{{ claude_config_dir }}/settings.json"
+        mode: "0600"
+        backup: true
+      diff: false
+      no_log: true
+      when: claude_settings_merged != claude_settings_current
