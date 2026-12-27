@@ -14,22 +14,33 @@
       ansible.builtin.stat:
         path: "{{ nvim_config_dir }}/init.lua"
       register: nvim_init_lua
+      tags: config
 
     - name: Stop if an init.lua would conflict with init.vim
       ansible.builtin.assert:
         that: not nvim_init_lua.stat.exists
         fail_msg: "Move {{ nvim_config_dir }}/init.lua away first: Neovim does not load init.vim beside it."
+      tags: config
+
+    - name: Ensure the configuration directory exists
+      ansible.builtin.file:
+        path: "{{ nvim_config_dir }}"
+        state: directory
+        mode: "0700"
+      tags: config
 
     - name: Install the Claude Code plugin
       ansible.builtin.git:
         repo: https://github.com/coder/claudecode.nvim.git
         dest: "{{ nvim_config_dir }}/pack/coder/start/claudecode.nvim"
         version: "{{ nvim_claudecode_version }}"
+      tags: plugins
 
     - name: Remove the Copilot plugin
       ansible.builtin.file:
         path: "{{ nvim_config_dir }}/pack/github/start/copilot.vim"
         state: absent
+      tags: plugins
 
     - name: Install the configuration file
       ansible.builtin.copy:
@@ -37,3 +48,4 @@
         dest: "{{ nvim_config_dir }}/init.vim"
         mode: "0644"
         backup: true
+      tags: config

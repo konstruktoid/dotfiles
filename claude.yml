@@ -14,6 +14,7 @@
         path: "{{ claude_config_dir }}"
         state: directory
         mode: "0700"
+      tags: always
 
     - name: Install the instruction files
       ansible.builtin.copy:
@@ -24,6 +25,7 @@
       loop:
         - INSTRUCTIONS.md
         - CLAUDE.md
+      tags: instructions
 
     - name: Install the skills
       ansible.builtin.copy:
@@ -31,11 +33,13 @@
         dest: "{{ claude_config_dir }}/skills/"
         mode: "0600"
         directory_mode: "0700"
+      tags: skills
 
     - name: Check for an existing settings file
       ansible.builtin.stat:
         path: "{{ claude_config_dir }}/settings.json"
       register: claude_settings_stat
+      tags: settings
 
     # A backup keeps the mode of the original, and the file can hold tokens.
     - name: Restrict the existing settings file
@@ -43,6 +47,7 @@
         path: "{{ claude_config_dir }}/settings.json"
         mode: "0600"
       when: claude_settings_stat.stat.exists
+      tags: settings
 
     - name: Read the existing settings file
       ansible.builtin.slurp:
@@ -50,6 +55,7 @@
       register: claude_settings_raw
       no_log: true
       when: claude_settings_stat.stat.exists
+      tags: settings
 
     - name: Merge the managed settings into the existing ones
       ansible.builtin.set_fact:
@@ -60,6 +66,7 @@
       vars:
         claude_settings_existing: "{{ (claude_settings_raw.content | default('e30=') | b64decode) | from_json }}"
       no_log: true
+      tags: settings
 
     - name: Show the managed settings that differ
       ansible.builtin.debug:
@@ -72,6 +79,7 @@
             | difference((claude_settings_current.permissions | default({})).deny | default([])) }}
           attribution: "{{ claude_settings_managed.attribution }}"
       when: claude_settings_merged != claude_settings_current
+      tags: settings
 
     # The diff is off because it would print any token in the file.
     - name: Write the merged settings file
@@ -83,3 +91,4 @@
       diff: false
       no_log: true
       when: claude_settings_merged != claude_settings_current
+      tags: settings
