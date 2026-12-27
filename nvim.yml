@@ -1,0 +1,29 @@
+---
+- name: Install the Neovim configuration
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  vars:
+    nvim_config_dir: >-
+      {{ lookup('ansible.builtin.env', 'XDG_CONFIG_HOME')
+      | default(lookup('ansible.builtin.env', 'HOME') ~ '/.config', true) }}/nvim
+    # This commit is the v0.4.0 release.
+    nvim_claudecode_version: 112c0c6046d20e2a76fae2f77ef059530fa19c86
+  tasks:
+    - name: Install the Claude Code plugin
+      ansible.builtin.git:
+        repo: https://github.com/coder/claudecode.nvim.git
+        dest: "{{ nvim_config_dir }}/pack/coder/start/claudecode.nvim"
+        version: "{{ nvim_claudecode_version }}"
+
+    - name: Remove the Copilot plugin
+      ansible.builtin.file:
+        path: "{{ nvim_config_dir }}/pack/github/start/copilot.vim"
+        state: absent
+
+    - name: Install the configuration file
+      ansible.builtin.copy:
+        src: nvim/init.vim
+        dest: "{{ nvim_config_dir }}/init.vim"
+        mode: "0644"
+        backup: true
