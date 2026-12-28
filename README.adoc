@@ -26,6 +26,21 @@ The tags `instructions`, `skills` and `settings` each install one part:
 ansible-playbook claude.yml --tags settings
 ----
 
+`claude/settings.json` also declares the plugins from
+https://github.com/konstruktoid/agent-instructions-skills[agent-instructions-skills], which hold my language and GitHub skills.
+The playbook only declares them, so install them once on each new computer:
+
+[source,sh]
+----
+claude plugin marketplace add konstruktoid/agent-instructions-skills
+for plugin in ansible bash github python terraform; do
+  claude plugin install "${plugin}-standards@konstruktoid"
+done
+----
+
+They follow the default branch, but a change arrives only when the plugin's `version` is raised there.
+Claude Code does not fetch it by itself unless auto-update is turned on for the marketplace in `/plugin`.
+
 `claude/INSTRUCTIONS.md` is also the text for the saved instructions in the Claude app.
 Paste it there again when it changes.
 

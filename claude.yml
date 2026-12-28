@@ -77,6 +77,12 @@
           deny: >-
             {{ claude_settings_managed.permissions.deny
             | difference((claude_settings_current.permissions | default({})).deny | default([])) }}
+          marketplaces: >-
+            {{ claude_settings_managed.extraKnownMarketplaces | dict2items
+            | difference(claude_settings_current.extraKnownMarketplaces | default({}) | dict2items) }}
+          plugins: >-
+            {{ claude_settings_managed.enabledPlugins | dict2items
+            | difference(claude_settings_current.enabledPlugins | default({}) | dict2items) }}
           attribution: "{{ claude_settings_managed.attribution }}"
       when: claude_settings_merged != claude_settings_current
       tags: settings
