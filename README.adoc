@@ -38,8 +38,8 @@ for plugin in ansible bash github python terraform; do
 done
 ----
 
-They follow the default branch, but a change arrives only when the plugin's `version` is raised there.
-Claude Code does not fetch it by itself unless auto-update is turned on for the marketplace in `/plugin`.
+They follow the default branch and update by themselves in the background of an interactive session.
+A change arrives only when the plugin's `version` is raised there.
 
 `claude/INSTRUCTIONS.md` is also the text for the saved instructions in the Claude app.
 Paste it there again when it changes.

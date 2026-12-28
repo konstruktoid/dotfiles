@@ -29,7 +29,8 @@
       "source": {
         "source": "github",
         "repo": "konstruktoid/agent-instructions-skills"
-      }
+      },
+      "autoUpdate": true
     }
   },
   "enabledPlugins": {
