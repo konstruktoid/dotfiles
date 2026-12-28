@@ -24,5 +24,21 @@
       "Read(~/.docker/config.json)"
     ]
   },
+  "extraKnownMarketplaces": {
+    "konstruktoid": {
+      "source": {
+        "source": "github",
+        "repo": "konstruktoid/agent-instructions-skills"
+      },
+      "autoUpdate": true
+    }
+  },
+  "enabledPlugins": {
+    "ansible-standards@konstruktoid": true,
+    "bash-standards@konstruktoid": true,
+    "github-standards@konstruktoid": true,
+    "python-standards@konstruktoid": true,
+    "terraform-standards@konstruktoid": true
+  },
   "attribution": { "commit": "", "pr": "", "sessionUrl": false }
 }
