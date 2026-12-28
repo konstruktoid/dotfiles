@@ -57,7 +57,7 @@ Subagents see none of our conversation. Every brief is self-contained and holds:
 2. The specific change.
 3. The acceptance criteria.
 4. The verification command to run.
-5. These three lines, verbatim:
+5. These three paragraphs, verbatim:
 
 > Do not run any git command that changes repository or remote state. The parent session owns all
 > staging and commits.
@@ -72,12 +72,12 @@ Subagents see none of our conversation. Every brief is self-contained and holds:
 > failed or that you could not do. Do not paste file contents, diffs, or output of commands that
 > succeeded.
 
-For a review or disprove brief, replace the last line with:
+For a review or disprove brief, replace the last paragraph with:
 
 > Report every finding, including rejected ones with the reason. For each, give the command and the
 > output lines that decide it.
 
-The second line is needed because Explore and Plan subagents do not load CLAUDE.md.
+The second paragraph is needed because Explore and Plan subagents do not load CLAUDE.md.
 
 ## Accept the result
 

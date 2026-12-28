@@ -104,8 +104,8 @@ rules hold even if it does not load:
   yourself.
 - Never accept a subagent's self-report as done. Read the diff and run the verification gate
   yourself.
-- Put these two lines verbatim in every brief, because Explore and Plan subagents do not load this
-  file:
+- Put these two paragraphs verbatim in every brief, because Explore and Plan subagents do not load
+  this file:
 
 > Do not run any git command that changes repository or remote state. The parent session owns all
 > staging and commits.
